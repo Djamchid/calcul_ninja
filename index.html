@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥷 Ninja du Calcul - 3e</title>
+    <style>
+        /* Le CSS reste inchangé */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 1200px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+            display: flex;
+            flex-direction: column;
+            max-height: 95vh;
+            overflow: hidden;
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                display: grid;
+                grid-template-columns: 1fr 250px;
+                grid-template-rows: auto 1fr;
+                gap: 20px;
+            }
+            
+            .main-content {
+                grid-column: 1;
+                grid-row: 1 / -1;
+                overflow-y: auto;
+                padding-right: 10px;
+            }
+            
+            .sidebar {
+                grid-column: 2;
+                grid-row: 1 / -1;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+                position: sticky;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 1023px) {
+            .container {
+                max-height: none;
+            }
+            
+            .main-content, .sidebar {
+                width: 100%;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .player-info {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-name {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .edit-name-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .edit-name-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .category-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .category-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stat.total-score {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+        }
+
+        .stat.session-score {
+            background: linear-gradient(135deg, #a8e6cf, #7fcdbb);
+        }
+
+        .exercise-area {
+            min-height: 200px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+        }
+
+        .difficulty-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .difficulty-star {
+            color: #ffd700;
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        #answer {
+            padding: 12px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 250px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        #answer:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .fraction-help {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .btn-validate {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-validate:hover {
+            transform: scale(1.05);
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .timer-value {
+            font-weight: bold;
+            color: #f5576c;
+            font-size: 1.5em;
+        }
+
+        .expected-time {
+            color: #28a745;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feedback.show {
+            opacity: 1;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-control {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-control:hover {
+            background: #5a6268;
+        }
+
+        .btn-start {
+            background: #28a745;
+        }
+
+        .btn-start:hover {
+            background: #218838;
+        }
+
+        .btn-reset-session {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-reset-session:hover {
+            background: #e0a800;
+        }
+
+        .btn-reset-total {
+            background: #dc3545;
+        }
+
+        .btn-reset-total:hover {
+            background: #c82333;
+        }
+
+        .history {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item.correct {
+            border-left: 4px solid #28a745;
+        }
+
+        .history-item.incorrect {
+            border-left: 4px solid #dc3545;
+        }
+
+        .history-points {
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .ninja-rank {
+            text-align: center;
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-content h2 {
+            color: #764ba2;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .modal-save {
+            background: #28a745;
+            color: white;
+        }
+
+        .modal-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <h1>🥷 Ninja du Calcul</h1>
+            <p class="subtitle">Entraîne-toi aux mathématiques de 3e !</p>
+            
+            <div class="player-info">
+                <span class="player-name" id="playerName">Joueur</span>
+                <button class="edit-name-btn" onclick="showNameModal()">✏️ Modifier</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat total-score">
+                    <div class="stat-value" id="totalScore">0</div>
+                    <div class="stat-label">Score Total</div>
+                </div>
+                <div class="stat session-score">
+                    <div class="stat-value" id="sessionScore">0</div>
+                    <div class="stat-label">Score Session</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="streak">0</div>
+                    <div class="stat-label">Série</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="accuracy">0%</div>
+                    <div class="stat-label">Précision</div>
+                </div>
+            </div>
+
+            <div class="ninja-rank" id="ninjaRank">🥷</div>
+
+            <div class="menu">
+                <button class="category-btn" data-category="puissances">Puissances</button>
+                <button class="category-btn" data-category="racines">Racines carrées</button>
+                <button class="category-btn" data-category="fractions">Fractions</button>
+                <button class="category-btn" data-category="factorisation">Factorisation</button>
+                <button class="category-btn" data-category="equations">Équations</button>
+                <button class="category-btn" data-category="fonctions">Fonctions</button>
+                <button class="category-btn" data-category="probabilites">Probabilités</button>
+                <button class="category-btn" data-category="tous">Mode Ninja 🔥</button>
+            </div>
+
+            <div class="timer">
+                <span>⏱️ Temps:</span>
+                <span class="timer-value" id="timer">0</span>
+                <span>secondes</span>
+                <span class="expected-time" id="expectedTime"></span>
+            </div>
+
+            <div class="exercise-area">
+                <div class="difficulty-indicator" id="difficultyIndicator"></div>
+                <div class="question" id="question">
+                    Choisis une catégorie pour commencer !
+                </div>
+                <div class="input-group">
+                    <input type="text" id="answer" placeholder="Ta réponse..." disabled>
+                    <button class="btn-validate" id="validateBtn" disabled>Valider</button>
+                </div>
+                <div class="fraction-help">💡 Utilise / pour les fractions (ex: 3/4) - Les fractions doivent être irréductibles</div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="history">
+                <h3>📊 Historique</h3>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="controls">
+                <button class="btn-control btn-start" id="startBtn">Nouvelle question</button>
+                <button class="btn-control" id="skipBtn">Passer</button>
+                <button class="btn-control btn-reset-session" id="resetSessionBtn">Réinitialiser session</button>
+                <button class="btn-control btn-reset-total" id="resetTotalBtn">Réinitialiser TOUT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour le nom -->
+    <div class="modal" id="nameModal">
+        <div class="modal-content">
+            <h2>Quel est ton nom, ninja ?</h2>
+            <input type="text" id="nameInput" placeholder="Entre ton nom..." maxlength="20">
+            <div class="modal-buttons">
+                <button class="modal-save" onclick="saveName()">Enregistrer</button>
+                <button class="modal-cancel" onclick="hideNameModal()">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // État du jeu
+        let gameState = {
+            playerName: 'Joueur',
+            currentCategory: null,
+            currentQuestion: null,
+            currentAnswer: null,
+            currentDifficulty: 1,
+            expectedTime: 30,
+            sessionScore: 0,
+            totalScore: 0,
+            streak: 0,
+            totalQuestions: 0,
+            correctAnswers: 0,
+            timer: 0,
+            timerInterval: null,
+            history: []
+        };
+
+        // Stockage en mémoire (simulation localStorage pour cet environnement)
+        const memoryStorage = {
+            data: {},
+            setItem(key, value) {
+                this.data[key] = value;
+                // Note: Dans un environnement réel, utiliser localStorage ici
+            },
+            getItem(key) {
+                return this.data[key] || null;
+                // Note: Dans un environnement réel, utiliser localStorage ici
+            },
+            clear() {
+                this.data = {};
+            }
+        };
+
+        // Temps attendus par type d'exercice (en secondes)
+        const expectedTimes = {
+            puissances: { easy: 15, medium: 25, hard: 40 },
+            racines: { easy: 10, medium: 20, hard: 30 },
+            fractions: { easy: 20, medium: 35, hard: 50 },
+            factorisation: { easy: 20, medium: 30, hard: 45 },
+            equations: { easy: 25, medium: 40, hard: 60 },
+            fonctions: { easy: 20, medium: 30, hard: 45 },
+            probabilites: { easy: 15, medium: 25, hard: 40 },
+            tous: { easy: 20, medium: 30, hard: 45 }
+        };
+
+        // Fonction pour calculer le PGCD
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        // Fonction pour vérifier si une fraction est irréductible
+        function isIrreducibleFraction(numerator, denominator) {
+            if (denominator === 0) return false;
+            return gcd(Math.abs(numerator), Math.abs(denominator)) === 1;
+        }
+
+        // Fonction pour vérifier si une réponse fractionnaire est irréductible
+        function isFractionIrreducible(answer) {
+            if (!answer.includes('/')) return true; // Ce n'est pas une fraction
+            
+            const parts = answer.split('/');
+            if (parts.length !== 2) return false; // Format invalide
+            
+            const numerator = parseInt(parts[0]);
+            const denominator = parseInt(parts[1]);
+            
+            if (isNaN(numerator) || isNaN(denominator) || denominator === 0) {
+                return false; // Format invalide
+            }
+            
+            return isIrreducibleFraction(numerator, denominator);
+        }
+
+        // Fonction pour normaliser une réponse (supprimer les espaces, etc.)
+        function normalizeAnswer(answer) {
+            return answer.toString().replace(/\s+/g, '').toLowerCase();
+        }
+
+        // Fonction pour vérifier si deux réponses sont équivalentes
+        function areAnswersEquivalent(userAnswer, correctAnswer) {
+            const normalizedUser = normalizeAnswer(userAnswer);
+            const normalizedCorrect = normalizeAnswer(correctAnswer);
+            
+            // Si les réponses sont identiques après normalisation
+            if (normalizedUser === normalizedCorrect) {
+                return true;
+            }
+            
+            // Vérification pour les fractions
+            if (normalizedUser.includes('/') && normalizedCorrect.includes('/')) {
+                const userParts = normalizedUser.split('/');
+                const correctParts = normalizedCorrect.split('/');
+                
+                if (userParts.length === 2 && correctParts.length === 2) {
+                    const userNum = parseFloat(userParts[0]);
+                    const userDen = parseFloat(userParts[1]);
+                    const correctNum = parseFloat(correctParts[0]);
+                    const correctDen = parseFloat(correctParts[1]);
+                    
+                    if (!isNaN(userNum) && !isNaN(userDen) && !isNaN(correctNum) && !isNaN(correctDen)) {
+                        // Vérifier si les fractions sont équivalentes
+                        return Math.abs(userNum * correctDen - correctNum * userDen) < 0.001;
+                    }
+                }
+            }
+            
+            // Vérification si l'un est une fraction et l'autre un décimal
+            if (normalizedUser.includes('/') || normalizedCorrect.includes('/')) {
+                let userVal, correctVal;
+                
+                if (normalizedUser.includes('/')) {
+                    const parts = normalizedUser.split('/');
+                    userVal = parseFloat(parts[0]) / parseFloat(parts[1]);
+                } else {
+                    userVal = parseFloat(normalizedUser);
+                }
+                
+                if (normalizedCorrect.includes('/')) {
+                    const parts = normalizedCorrect.split('/');
+                    correctVal = parseFloat(parts[0]) / parseFloat(parts[1]);
+                } else {
+                    correctVal = parseFloat(normalizedCorrect);
+                }
+                
+                if (!isNaN(userVal) && !isNaN(correctVal)) {
+                    return Math.abs(userVal - correctVal) < 0.01;
+                }
+            }
+            
+            // Vérification numérique pour les nombres décimaux
+            const userNum = parseFloat(normalizedUser);
+            const correctNum = parseFloat(normalizedCorrect);
+            if (!isNaN(userNum) && !isNaN(correctNum)) {
+                return Math.abs(userNum - correctNum) < 0.01;
+            }
+            
+            // Vérification pour les réponses avec "ou"
+            if (correctAnswer.includes('ou')) {
+                const parts = correctAnswer.split('ou').map(p => normalizeAnswer(p.trim()));
+                return parts.includes(normalizedUser);
+            }
+            
+            return false;
+        }
+
+        // Fonction pour vérifier la réponse de l'utilisateur
+        function checkAnswer(userAnswer, correctAnswer) {
+            // D'abord vérifier si la réponse est équivalente
+            if (!areAnswersEquivalent(userAnswer, correctAnswer)) {
+                return false;
+            }
+            
+            // Ensuite, si c'est une fraction, vérifier qu'elle est irréductible
+            if (userAnswer.includes('/')) {
+                const parts = userAnswer.split('/');
+                if (parts.length === 2) {
+                    const numerator = parseFloat(parts[0]);
+                    const denominator = parseFloat(parts[1]);
+                    
+                    if (!isNaN(numerator) && !isNaN(denominator) && denominator !== 0) {
+                        return isIrreducibleFraction(numerator, denominator);
+                    }
+                }
+                return false; // Format de fraction invalide
+            }
+            
+            return true; // Ce n'est pas une fraction, ou c'est une fraction valide et irréductible
+        }
+
+        // Fonction pour calculer les points
+        function calculatePoints(time, expectedTime, difficulty) {
+            // Points de base selon la difficulté
+            const basePoints = difficulty * 10;
+            
+            // Bonus de temps
+            let timeBonus = 0;
+            if (time <= expectedTime) {
+                timeBonus = Math.floor((expectedTime - time) / expectedTime * 10);
+            }
+            
+            // Bonus de série
+            const streakBonus = Math.min(gameState.streak * 2, 20);
+            
+            return basePoints + timeBonus + streakBonus;
+        }
+
+        // Fonction pour mettre à jour les statistiques
+        function updateStats() {
+            document.getElementById('sessionScore').textContent = gameState.sessionScore;
+            document.getElementById('totalScore').textContent = gameState.totalScore;
+            document.getElementById('streak').textContent = gameState.streak;
+            const accuracy = gameState.totalQuestions > 0 
+                ? Math.round((gameState.correctAnswers / gameState.totalQuestions) * 100) 
+                : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            // Mise à jour du rang ninja basé sur le score total
+            const rank = document.getElementById('ninjaRank');
+            if (gameState.totalScore < 100) rank.textContent = '🥷';
+            else if (gameState.totalScore < 250) rank.textContent = '⚔️🥷';
+            else if (gameState.totalScore < 500) rank.textContent = '🔥🥷';
+            else if (gameState.totalScore < 1000) rank.textContent = '⭐🥷';
+            else rank.textContent = '👑🥷';
+            
+            // Sauvegarde
+            saveState();
+        }
+
+        // Fonction pour sauvegarder l'état
+        function saveState() {
+            memoryStorage.setItem('ninjaCalcul_playerName', gameState.playerName);
+            memoryStorage.setItem('ninjaCalcul_totalScore', gameState.totalScore.toString());
+            memoryStorage.setItem('ninjaCalcul_stats', JSON.stringify({
+                totalQuestions: gameState.totalQuestions,
+                correctAnswers: gameState.correctAnswers
+            }));
+        }
+
+        // Fonction pour charger l'état
+        function loadState() {
+            const savedName = memoryStorage.getItem('ninjaCalcul_playerName');
+            const savedTotalScore = memoryStorage.getItem('ninjaCalcul_totalScore');
+            const savedStats = memoryStorage.getItem('ninjaCalcul_stats');
+            
+            if (savedName) {
+                gameState.playerName = savedName;
+                document.getElementById('playerName').textContent = savedName;
+            } else {
+                // Première visite, demander le nom
+                setTimeout(() => showNameModal(), 500);
+            }
+            
+            if (savedTotalScore) {
+                gameState.totalScore = parseInt(savedTotalScore);
+            }
+            
+            if (savedStats) {
+                const stats = JSON.parse(savedStats);
+                gameState.totalQuestions = stats.totalQuestions || 0;
+                gameState.correctAnswers = stats.correctAnswers || 0;
+            }
+            
+            updateStats();
+        }
+
+        // Fonction pour afficher la difficulté
+        function showDifficulty(difficulty) {
+            const indicator = document.getElementById('difficultyIndicator');
+            indicator.innerHTML = '';
+            for (let i = 0; i < difficulty; i++) {
+                indicator.innerHTML += '<span class="difficulty-star">⭐</span>';
+            }
+        }
+
+        // Fonction pour démarrer le timer
+        function startTimer() {
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            gameState.timer = 0;
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer++;
+                document.getElementById('timer').textContent = gameState.timer;
+            }, 1000);
+        }
+
+        // Fonction pour arrêter le timer
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+        }
+
+        // Générateurs d'exercices avec difficulté
+        const exerciseGenerators = {
+            puissances: () => {
+                const exercises = [
+                    () => {
+                        const base = Math.floor(Math.random() * 9) + 2;
+                        const exp = Math.floor(Math.random() * 4) + 2;
+                        return {
+                            question: `Simplifie : ${base}^${exp}`,
+                            answer: Math.pow(base, exp).toString(),
+                            difficulty: 1
+                        };
+                    },
+                    () => {
+                        const base = Math.floor(Math.random() * 9) + 2;
+                        const exp = Math.floor(Math.random() * 3) + 2;
+                        const result = (1 / Math.pow(base, exp));
+                        return {
+                            question: `Calcule : ${base}^${-exp}`,
+                            answer: result < 1 ? `1/${Math.pow(base, exp)}` : result.toString(),
+                            difficulty: 2
+                        };
+                    },
+                    () => {
+                        const num = (Math.floor(Math.random() * 9) + 1) * Math.pow(10, Math.floor(Math.random() * 3) + 1);
+                        return {
+                            question: `Écris en notation scientifique : ${num}`,
+                            answer: num.toExponential(),
+                            difficulty: 2
+                        };
+                    }
+                ];
+                return exercises[Math.floor(Math.random() * exercises.length)]();
+            },
+
+            racines: () => {
+                const exercises = [
+                    () => {
+                        const perfect = [4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169];
+                        const n = perfect[Math.floor(Math.random() * perfect.length)];
+                        return {
+                            question: `Calcule : √${n}`,
+                            answer: Math.sqrt(n).toString(),
+                            difficulty: 1
+                        };
+                    },
+                    () => {
+                        const n = Math.floor(Math.random() * 20) + 1;
+                        const sqrt = Math.sqrt(n);
+                        const rounded = Math.round(sqrt * 100) / 100;
+                        return {
+                            question: `Calcule √${n} au centième près`,
+                            answer: rounded.toString(),
+                            difficulty: 2
+                        };
+                    }
+                ];
+                return exercises[Math.floor(Math.random() * exercises.length)]();
+            },
+
+            fractions: () => {
+                const pgcd = (a, b) => b === 0 ? a : pgcd(b, a % b);
+                const exercises = [
+                    () => {
+                        const num = Math.floor(Math.random() * 50) + 10;
+                        const den = Math.floor(Math.random() * 50) + 10;
+                        const g = pgcd(num, den);
+                        return {
+                            question: `Simplifie la fraction : ${num}/${den}`,
+                            answer: `${num/g}/${den/g}`,
+                            difficulty: 2
+                        };
+                    },
+                    () => {
+                        const a = Math.floor(Math.random() * 9) + 1;
+                        const b = Math.floor(Math.random() * 9) + 1;
+                        const c = Math.floor(Math.random() * 9) + 1;
+                        const d = Math.floor(Math.random() * 9) + 1;
+                        const num = a * d + b * c;
+                        const den = b * d;
+                        const g = pgcd(num, den);
+                        return {
+                            question: `Calcule : ${a}/${b} + ${c}/${d}`,
+                            answer: `${num/g}/${den/g}`,
+                            difficulty: 3
+                        };
+                    }
+                ];
+                return exercises[Math.floor(Math.random() * exercises.length)]();
+            },
+
+            factorisation: () => {
+                const exercises = [
+                    () => {
+                        const a = Math.floor(Math.random() * 5) + 2;
+                        const b = Math.floor(Math.random() * 10) + 1;
+                        return {
+                            question: `Factorise : ${a}x + ${a*b}`,
+                            answer: `${a}(x+${b})`,
+                            difficulty: 1
+                        };
+                    },
+                    () => {
+                        const a = Math.floor(Math.random() * 10) + 1;
+                        return {
+                            question: `Factorise : x² - ${a*a}`,
+                            answer: `(x-${a})(x+${a})`,
+                            difficulty: 2
+                        };
+                    },
+                    () => {
+                        const a = Math.floor(Math.random() * 5) + 1;
+                        const b = Math.floor(Math.random() * 10) + 1;
+                        return {
+                            question: `Développe : ${a}(x + ${b})`,
+                            answer: `${a}x+${a*b}`,
+                            difficulty: 1
+                        };
+                    }
+                ];
+                return exercises[Math.floor(Math.random() * exercises.length)]();
+            },
+
+            equations: () => {
+                const exercises = [
+                    () => {
+                        const a = Math.floor(Math.random() * 9) + 1;
+                        const b = Math.floor(Math.random() * 20) - 10;
+                        const x = Math.floor(Math.random() * 10) - 5;
+                        const c = a * x + b;
+                        return {
+                            question: `Résous : ${a}x + ${b} = ${c}`,
+                            answer: x.toString(),
+                            difficulty: 2
+                        };
+                    },
+                    () => {
+                        const x = Math.floor(Math.random() * 10) + 1;
+                        return {
+                            question: `Résous : x² = ${x*x}`,
+                            answer: `${x} ou -${x}`,
+                            difficulty: 2
+                        };
+                    },
+                    () => {
+                        const a = Math.floor(Math.random() * 5) + 1;
+                        const b = Math.floor(Math.random() * 10) - 5;
+                        const c = Math.floor(Math.random() * 5) + 1;
+                        const d = Math.floor(Math.random() * 10) - 5;
+                        if (a === c) {
+                            return exerciseGenerators.equations();
+                        }
+                        const x = (d - b) / (a - c);
+                        const xRounded = Math.round(x * 100) / 100;
+                        return {
+                            question: `Résous : ${a}x + ${b} = ${c}x + ${d}`,
+                            answer: xRounded.toString(),
+                            difficulty: 3
+                        };
+                    }
+                ];
+                return exercises[Math.floor(Math.random() * exercises.length)]();
+            },
+
+            fonctions: () => {
+                const exercises = [
+                    () => {
+                        const a = Math.floor(Math.random() * 5) + 1;
+                        const b = Math.floor(Math.random() * 10) - 5;
+                        const x = Math.floor(Math.random() * 10) - 5;
+                        return {
+                            question: `Si f(x) = ${a}x + ${b}, calcule f(${x})`,
+                            answer: (a * x + b).toString(),
+                            difficulty: 1
+                        };
+                    },
+                    () => {
+                        const a = Math.floor(Math.random() * 5) + 1;
+                        return {
+                            question: `Quelle est la pente de f(x) = ${a}x - 3 ?`,
+                            answer: a.toString(),
+                            difficulty: 1
+                        };
+                    },
+                    () => {
+                        const a = Math.floor(Math.random() * 5) + 1;
+                        const b = Math.floor(Math.random() * 10) - 5;
+                        const y = Math.floor(Math.random() * 20) - 10;
+                        const x = (y - b) / a;
+                        const xRounded = Math.round(x * 10) / 10;
+                        return {
+                            question: `Si g(x) = ${a}x + ${b}, trouve x tel que g(x) = ${y}`,
+                            answer: xRounded.toString(),
+                            difficulty: 2
+                        };
+                    }
+                ];
+                return exercises[Math.floor(Math.random() * exercises.length)]();
+            },
+
+            probabilites: () => {
+                const exercises = [
+                    () => {
+                        const n = Math.floor(Math.random() * 4) + 2;
+                        const result = 1 / Math.pow(2, n);
+                        return {
+                            question: `Probabilité d'obtenir pile ${n} fois de suite ?`,
+                            answer: `1/${Math.pow(2, n)}`,
+                            difficulty: 2
+                        };
+                    },
+                    () => {
+                        const n = Math.floor(Math.random() * 6) + 1;
+                        return {
+                            question: `Probabilité d'obtenir ${n} sur un dé ?`,
+                            answer: `1/6`,
+                            difficulty: 1
+                        };
+                    },
+                    () => {
+                        const rouge = Math.floor(Math.random() * 5) + 1;
+                        const bleu = Math.floor(Math.random() * 5) + 1;
+                        const total = rouge + bleu;
+                        const g = gcd(rouge, total);
+                        return {
+                            question: `Urne avec ${rouge} boules rouges et ${bleu} bleues. P(rouge) ?`,
+                            answer: `${rouge/g}/${total/g}`,
+                            difficulty: 2
+                        };
+                    }
+                ];
+                
+                return exercises[Math.floor(Math.random() * exercises.length)]();
+            },
+
+            tous: () => {
+                const categories = ['puissances', 'racines', 'fractions', 'factorisation', 'equations', 'fonctions', 'probabilites'];
+                const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+                return exerciseGenerators[randomCategory]();
+            }
+        };
+
+        // Fonction pour générer une question
+        function generateQuestion() {
+            if (!gameState.currentCategory) {
+                alert('Choisis une catégorie !');
+                return;
+            }
+            
+            const exercise = exerciseGenerators[gameState.currentCategory]();
+            gameState.currentQuestion = exercise.question;
+            gameState.currentAnswer = exercise.answer;
+            gameState.currentDifficulty = exercise.difficulty || 1;
+            
+            // Déterminer le temps attendu
+            const difficultyLevel = exercise.difficulty === 1 ? 'easy' : exercise.difficulty === 2 ? 'medium' : 'hard';
+            gameState.expectedTime = expectedTimes[gameState.currentCategory][difficultyLevel];
+            
+            document.getElementById('question').textContent = exercise.question;
+            document.getElementById('expectedTime').textContent = `(Temps cible: ${gameState.expectedTime}s)`;
+            document.getElementById('answer').value = '';
+            document.getElementById('answer').disabled = false;
+            document.getElementById('validateBtn').disabled = false;
+            document.getElementById('answer').focus();
+            
+            showDifficulty(gameState.currentDifficulty);
+            startTimer();
+        }
+
+        // Fonction pour afficher un feedback
+        function showFeedback(isCorrect, message) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'incorrect');
+            
+            setTimeout(() => {
+                feedback.className = 'feedback';
+            }, 3000);
+        }
+
+        // Fonction pour ajouter à l'historique
+        function addToHistory(question, userAnswer, correctAnswer, isCorrect, time, points) {
+            const historyItem = {
+                question,
+                userAnswer,
+                correctAnswer,
+                isCorrect,
+                time,
+                points
+            };
+            
+            gameState.history.unshift(historyItem);
+            if (gameState.history.length > 10) gameState.history.pop();
+            
+            updateHistoryDisplay();
+        }
+
+        // Fonction pour mettre à jour l'affichage de l'historique
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = gameState.history.map(item => `
+                <div class="history-item ${item.isCorrect ? 'correct' : 'incorrect'}">
+                    <div>
+                        <strong>${item.question}</strong><br>
+                        Ta réponse: ${item.userAnswer} ${item.isCorrect ? '✅' : `❌ (Correct: ${item.correctAnswer})`}
+                    </div>
+                    <div>
+                        <span class="history-points">${item.isCorrect ? '+' + item.points + ' pts' : '0 pts'}</span><br>
+                        ${item.time}s
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Fonction pour valider la réponse
+        function validateAnswer() {
+            const userAnswer = document.getElementById('answer').value.trim();
+            if (!userAnswer) return;
+            
+            stopTimer();
+            
+            const isCorrect = checkAnswer(userAnswer, gameState.currentAnswer);
+            gameState.totalQuestions++;
+            
+            let points = 0;
+            if (isCorrect) {
+                gameState.correctAnswers++;
+                gameState.streak++;
+                points = calculatePoints(gameState.timer, gameState.expectedTime, gameState.currentDifficulty);
+                gameState.sessionScore += points;
+                gameState.totalScore += points;
+                showFeedback(true, `✨ Excellent ! +${points} points !`);
+            } else {
+                gameState.streak = 0;
+                // Vérifier si la réponse était équivalente mais pas irréductible
+                if (userAnswer.includes('/') && areAnswersEquivalent(userAnswer, gameState.currentAnswer) && 
+                    !isFractionIrreducible(userAnswer)) {
+                    showFeedback(false, `😅 La fraction n'est pas irréductible ! La réponse était : ${gameState.currentAnswer}`);
+                } else {
+                    showFeedback(false, `😅 Pas tout à fait ! La réponse était : ${gameState.currentAnswer}`);
+                }
+            }
+            
+            addToHistory(
+                gameState.currentQuestion,
+                userAnswer,
+                gameState.currentAnswer,
+                isCorrect,
+                gameState.timer,
+                points
+            );
+            
+            updateStats();
+            
+            document.getElementById('answer').disabled = true;
+            document.getElementById('validateBtn').disabled = true;
+            
+            setTimeout(() => {
+                generateQuestion();
+            }, 2000);
+        }
+
+        // Fonction pour afficher le modal de nom
+        function showNameModal() {
+            const modal = document.getElementById('nameModal');
+            const input = document.getElementById('nameInput');
+            modal.classList.add('show');
+            input.value = gameState.playerName;
+            input.focus();
+            input.select();
+        }
+
+        // Fonction pour cacher le modal de nom
+        function hideNameModal() {
+            document.getElementById('nameModal').classList.remove('show');
+        }
+
+        // Fonction pour sauvegarder le nom
+        function saveName() {
+            const newName = document.getElementById('nameInput').value.trim();
+            if (newName) {
+                gameState.playerName = newName;
+                document.getElementById('playerName').textContent = newName;
+                saveState();
+            }
+            hideNameModal();
+        }
+
+        // Event listeners
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                gameState.currentCategory = e.target.dataset.category;
+                generateQuestion();
+            });
+        });
+
+        document.getElementById('validateBtn').addEventListener('click', validateAnswer);
+        
+        document.getElementById('answer').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                validateAnswer();
+            }
+        });
+
+        document.getElementById('nameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveName();
+            }
+        });
+
+        document.getElementById('startBtn').addEventListener('click', generateQuestion);
+
+        document.getElementById('skipBtn').addEventListener('click', () => {
+            if (gameState.currentQuestion) {
+                stopTimer();
+                showFeedback(false, `La réponse était : ${gameState.currentAnswer}`);
+                gameState.totalQuestions++;
+                gameState.streak = 0;
+                updateStats();
+                setTimeout(() => {
+                    generateQuestion();
+                }, 2000);
+            }
+        });
+
+        document.getElementById('resetSessionBtn').addEventListener('click', () => {
+            if (confirm('Réinitialiser le score de cette session ?')) {
+                stopTimer();
+                gameState.sessionScore = 0;
+                gameState.streak = 0;
+                gameState.history = [];
+                updateStats();
+                updateHistoryDisplay();
+                document.getElementById('question').textContent = 'Choisis une catégorie pour commencer !';
+                document.getElementById('answer').value = '';
+                document.getElementById('answer').disabled = true;
+                document.getElementById('validateBtn').disabled = true;
+                document.getElementById('timer').textContent = '0';
+                document.getElementById('expectedTime').textContent = '';
+                document.getElementById('difficultyIndicator').innerHTML = '';
+            }
+        });
+
+        document.getElementById('resetTotalBtn').addEventListener('click', () => {
+            if (confirm('⚠️ ATTENTION : Cela va réinitialiser TOUT ton score total ! Es-tu sûr ?')) {
+                if (confirm('Vraiment vraiment sûr ? Ton score total de ' + gameState.totalScore + ' points sera perdu !')) {
+                    stopTimer();
+                    gameState = {
+                        playerName: gameState.playerName,
+                        currentCategory: gameState.currentCategory,
+                        currentQuestion: null,
+                        currentAnswer: null,
+                        currentDifficulty: 1,
+                        expectedTime: 30,
+                        sessionScore: 0,
+                        totalScore: 0,
+                        streak: 0,
+                        totalQuestions: 0,
+                        correctAnswers: 0,
+                        timer: 0,
+                        timerInterval: null,
+                        history: []
+                    };
+                    updateStats();
+                    updateHistoryDisplay();
+                    document.getElementById('question').textContent = 'Choisis une catégorie pour commencer !';
+                    document.getElementById('answer').value = '';
+                    document.getElementById('answer').disabled = true;
+                    document.getElementById('validateBtn').disabled = true;
+                    document.getElementById('timer').textContent = '0';
+                    document.getElementById('expectedTime').textContent = '';
+                    document.getElementById('difficultyIndicator').innerHTML = '';
+                }
+            }
+        });
+
+        // Fermer le modal si on clique en dehors
+        window.onclick = function(event) {
+            const modal = document.getElementById('nameModal');
+            if (event.target === modal) {
+                hideNameModal();
+            }
+        }
+
+        // Initialisation
+        loadState();
+    </script>
+</body>
+</html>
